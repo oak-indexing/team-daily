@@ -20,9 +20,9 @@
   z-index: 10000;
   display: flex;
   flex-direction: column;
-  width: 560px;
-  height: 600px;
-  min-width: 300px;
+  width: 420px;
+  height: 500px;
+  min-width: 250px;
   min-height: 300px;
   resize: both;
   overflow: hidden;
@@ -57,8 +57,41 @@
   cursor: pointer;
 }
 
-.team-daily-wheel-frame {
+.team-daily-wheel-svg {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  border: none;
+  padding: 10px;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+}
+
+.team-daily-wheel-empty {
+  font-size: 26px;
+  fill: #333;
+}
+
+.team-daily-wheel-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.team-daily-wheel-remove {
+  padding: 4px 12px;
+  border: 1px solid #0052cc;
+  border-radius: 4px;
+  background: #fff;
+  color: #0052cc;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.team-daily-wheel-remove[hidden] {
+  display: none;
 }

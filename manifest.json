@@ -1,12 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Team Daily Wheel",
-  "version": "1.0.0",
-  "description": "Shows the team-daily wheel of names on the Jira board.",
+  "version": "2.0.0",
+  "description": "Wheel on the Jira board that picks the next speaker and selects their quick filter.",
+  "permissions": ["storage"],
+  "options_ui": {
+    "page": "options.html"
+  },
   "content_scripts": [
     {
       "matches": ["https://jira.corp.adobe.com/secure/RapidBoard.jspa*"],
-      "js": ["content.js"],
+      "js": ["settings.js", "content.js"],
       "css": ["content.css"]
     }
   ]
