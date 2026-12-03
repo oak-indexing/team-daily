@@ -1,0 +1,63 @@
+name: Package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-${{ github.ref }}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Release tags must look like vX.Y.Z, got $GITHUB_REF_NAME"
+              exit 1
+            fi
+          else
+            last_release=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
+            base="${last_release#v}"
+            if [[ -z "$base" ]]; then
+              base=$(jq -r .version manifest.json)
+            fi
+            version="$base.$GITHUB_RUN_NUMBER"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build extension
+        run: |
+          mkdir -p build/extension dist
+          git ls-files | grep -vE '^(\.github/|README\.md$)' | xargs -I{} cp --parents {} build/extension/
+          jq --arg version "$VERSION" '.version = $version' manifest.json > build/extension/manifest.json
+          (cd build/extension && zip -r "$GITHUB_WORKSPACE/dist/team-daily-wheel-$VERSION-chrome.zip" .)
+          cp "dist/team-daily-wheel-$VERSION-chrome.zip" "dist/team-daily-wheel-$VERSION-firefox.xpi"
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Team Daily Wheel $VERSION" --generate-notes
+
+      - name: Publish snapshot
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete snapshot --cleanup-tag --yes || true
+          gh release create snapshot dist/* --prerelease --target "$GITHUB_SHA" \
+            --title "Snapshot $VERSION" \
+            --notes "Latest build of main ($GITHUB_SHA). Installation: see the README."
