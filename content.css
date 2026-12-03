@@ -1,97 +1,44 @@
-.team-daily-wheel-toggle {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 10000;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 20px;
-  background: #0052cc;
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+.team-daily-wheel-section {
+  flex: 0 0 auto;
 }
 
-.team-daily-wheel-panel {
-  position: fixed;
-  right: 20px;
-  bottom: 70px;
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  width: 420px;
-  height: 500px;
-  min-width: 250px;
-  min-height: 300px;
-  resize: both;
-  overflow: hidden;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+.aui-sidebar .team-daily-wheel-icon::before {
+  content: "🎡";
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 17px;
 }
 
-.team-daily-wheel-panel[hidden] {
+.aui-sidebar[aria-expanded="false"] .team-daily-wheel-svg,
+.aui-sidebar[aria-expanded="false"] .team-daily-wheel-footer {
   display: none;
 }
 
-.team-daily-wheel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 10px;
-  background: #0052cc;
-  color: #fff;
-  font-size: 14px;
-  cursor: move;
-  user-select: none;
-  touch-action: none;
-}
-
-.team-daily-wheel-close {
-  border: none;
-  background: transparent;
-  color: #fff;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-
 .team-daily-wheel-svg {
-  flex: 1;
-  min-height: 0;
+  display: block;
   width: 100%;
-  padding: 10px;
+  padding: 0 8px;
   box-sizing: border-box;
   cursor: pointer;
   font-family: system-ui, sans-serif;
 }
 
 .team-daily-wheel-empty {
-  font-size: 26px;
+  font-size: 30px;
   fill: #333;
 }
 
 .team-daily-wheel-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  font-size: 18px;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 16px;
   font-weight: bold;
+  text-align: center;
 }
 
-.team-daily-wheel-remove {
-  padding: 4px 12px;
-  border: 1px solid #0052cc;
-  border-radius: 4px;
-  background: #fff;
-  color: #0052cc;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.team-daily-wheel-remove[hidden] {
+.team-daily-wheel-footer .team-daily-wheel-remove[hidden] {
   display: none;
 }

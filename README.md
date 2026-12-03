@@ -3,8 +3,8 @@
 Browser extension that adds a wheel of names to the
 [Jira board](https://jira.corp.adobe.com/secure/RapidBoard.jspa?rapidView=25488) to pick the next speaker in the team daily.
 
-On any Jira board page, a **🎡 Wheel** button appears in the bottom-right corner. It toggles a floating panel with
-the wheel; drag the panel by its title bar and resize it from its bottom-right corner.
+On any Jira board page, the wheel sits at the bottom of the left sidebar. When the sidebar is collapsed, it shows as a
+🎡 icon like the other sidebar items; clicking it expands the sidebar.
 
 - The wheel has one entry per board quick filter, except the ones excluded in the settings.
 - Click the wheel to spin it. The picked person's quick filter is selected on the board, and the other people's filters

@@ -9,25 +9,25 @@
   let rotation = 0;
   let isSpinning = false;
   let pickedFilter = null;
+  let renderedEntriesKey = null;
 
-  const toggleButton = document.createElement("button");
-  toggleButton.className = "team-daily-wheel-toggle";
-  toggleButton.textContent = "🎡 Wheel";
-  toggleButton.title = "Show / hide the team-daily wheel";
-
-  const panel = document.createElement("div");
-  panel.className = "team-daily-wheel-panel";
-  panel.hidden = true;
-
-  const header = document.createElement("div");
-  header.className = "team-daily-wheel-header";
-  header.textContent = "Team daily wheel";
-
-  const closeButton = document.createElement("button");
-  closeButton.className = "team-daily-wheel-close";
-  closeButton.textContent = "×";
-  closeButton.title = "Hide";
-  header.appendChild(closeButton);
+  const section = document.createElement("div");
+  section.className = "team-daily-wheel-section";
+  section.innerHTML = `
+    <nav class="aui-navgroup aui-navgroup-vertical" aria-label="Team daily wheel">
+      <div class="aui-navgroup-inner">
+        <div class="aui-sidebar-group aui-sidebar-group-tier-one">
+          <ul class="aui-nav">
+            <li>
+              <a class="aui-nav-item team-daily-wheel-item" href="#" data-label="Team daily wheel">
+                <span aria-hidden="true" class="aui-icon aui-icon-large team-daily-wheel-icon"></span>
+                <span class="aui-nav-item-label" title="Team daily wheel">Team daily wheel</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>`;
 
   const wheel = document.createElementNS(SVG_NS, "svg");
   wheel.setAttribute("class", "team-daily-wheel-svg");
@@ -40,14 +40,13 @@
   result.className = "team-daily-wheel-result";
 
   const removeButton = document.createElement("button");
-  removeButton.className = "team-daily-wheel-remove";
+  removeButton.className = "aui-button team-daily-wheel-remove";
   removeButton.textContent = "Remove";
   removeButton.title = "Remove from the wheel for this round";
   removeButton.hidden = true;
 
   footer.append(result, removeButton);
-  panel.append(header, wheel, footer);
-  document.body.append(panel, toggleButton);
+  section.append(wheel, footer);
 
   function readQuickFilters() {
     return [...document.querySelectorAll("#js-work-quickfilters .js-quickfilter-button")].map((button) => ({
@@ -159,6 +158,7 @@
   }
 
   function render() {
+    renderedEntriesKey = wheelEntriesKey();
     renderWheel();
     renderResult();
   }
@@ -188,10 +188,30 @@
     }, SPIN_DURATION_MS);
   }
 
-  function setPanelVisible(isVisible) {
-    panel.hidden = !isVisible;
-    if (isVisible && !isSpinning) render();
+  function sidebarIsExpanded() {
+    return document.querySelector(".aui-sidebar")?.getAttribute("aria-expanded") === "true";
   }
+
+  function wheelEntriesKey() {
+    return `${readQuickFilters().length}:${wheelEntries().map((entry) => entry.id).join(",")}`;
+  }
+
+  function refresh() {
+    const sidebarFooter = document.querySelector(".aui-sidebar-wrapper > .aui-sidebar-footer");
+    if (sidebarFooter && sidebarFooter.previousElementSibling !== section) {
+      sidebarFooter.before(section);
+    }
+    if (!isSpinning && wheelEntriesKey() !== renderedEntriesKey) {
+      render();
+    }
+  }
+
+  section.querySelector(".team-daily-wheel-item").addEventListener("click", (event) => {
+    event.preventDefault();
+    if (!sidebarIsExpanded()) {
+      document.querySelector(".aui-sidebar-toggle")?.click();
+    }
+  });
 
   wheel.addEventListener("click", spin);
 
@@ -201,37 +221,15 @@
     render();
   });
 
-  toggleButton.addEventListener("click", () => setPanelVisible(panel.hidden));
-  closeButton.addEventListener("click", () => setPanelVisible(false));
-
-  header.addEventListener("pointerdown", (event) => {
-    if (event.target !== header) return;
-    const start = panel.getBoundingClientRect();
-    const offsetX = event.clientX - start.left;
-    const offsetY = event.clientY - start.top;
-    header.setPointerCapture(event.pointerId);
-
-    const move = (moveEvent) => {
-      panel.style.left = `${moveEvent.clientX - offsetX}px`;
-      panel.style.top = `${moveEvent.clientY - offsetY}px`;
-      panel.style.right = "auto";
-      panel.style.bottom = "auto";
-    };
-    const stop = () => {
-      header.removeEventListener("pointermove", move);
-      header.removeEventListener("pointerup", stop);
-    };
-    header.addEventListener("pointermove", move);
-    header.addEventListener("pointerup", stop);
-  });
-
   loadExcludedFilters().then((filters) => {
     excludedFilters = filters;
+    refresh();
+    new MutationObserver(refresh).observe(document.body, { childList: true, subtree: true });
   });
 
   chrome.storage.onChanged.addListener((changes) => {
     if (!changes.excludedFilters) return;
     excludedFilters = changes.excludedFilters.newValue;
-    if (!panel.hidden && !isSpinning) render();
+    refresh();
   });
 })();
