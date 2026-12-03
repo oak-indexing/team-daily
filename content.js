@@ -10,6 +10,12 @@
   let isSpinning = false;
   let pickedFilter = null;
   let renderedEntriesKey = null;
+  let pageObserver = null;
+  const instanceId = crypto.randomUUID();
+
+  // A reloaded extension leaves the previous script's wheel in the page, and in Chrome that script keeps running.
+  document.documentElement.dataset.teamDailyWheelInstance = instanceId;
+  document.querySelectorAll(".team-daily-wheel-section").forEach((staleSection) => staleSection.remove());
 
   const section = document.createElement("div");
   section.className = "team-daily-wheel-section";
@@ -196,7 +202,16 @@
     return `${readQuickFilters().length}:${wheelEntries().map((entry) => entry.id).join(",")}`;
   }
 
+  function isCurrentInstance() {
+    return document.documentElement.dataset.teamDailyWheelInstance === instanceId;
+  }
+
   function refresh() {
+    if (!isCurrentInstance()) {
+      pageObserver?.disconnect();
+      section.remove();
+      return;
+    }
     const sidebarFooter = document.querySelector(".aui-sidebar-wrapper > .aui-sidebar-footer");
     if (sidebarFooter && sidebarFooter.previousElementSibling !== section) {
       sidebarFooter.before(section);
@@ -224,7 +239,8 @@
   loadExcludedFilters().then((filters) => {
     excludedFilters = filters;
     refresh();
-    new MutationObserver(refresh).observe(document.body, { childList: true, subtree: true });
+    pageObserver = new MutationObserver(refresh);
+    pageObserver.observe(document.body, { childList: true, subtree: true });
   });
 
   chrome.storage.onChanged.addListener((changes) => {
