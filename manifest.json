@@ -4,6 +4,11 @@
   "version": "2.0.0",
   "description": "Wheel on the Jira board that picks the next speaker and selects their quick filter.",
   "permissions": ["storage"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "team-daily-wheel@oak-indexing"
+    }
+  },
   "options_ui": {
     "page": "options.html"
   },

@@ -13,7 +13,8 @@ On any Jira board page, the wheel sits at the bottom of the left sidebar. When t
 
 ## Settings
 
-Right-click the extension icon and choose **Options** to edit the quick filters left out of the wheel (one name per
+Open the extension's options (Chrome: **Details → Extension options**; Firefox: `about:addons` → the extension →
+**Preferences**) to edit the quick filters left out of the wheel (one name per
 line). By default: Adam, Bugs, Only My Issues, Recently Updated.
 
 ## Install (Chrome, Edge, Brave)
@@ -24,3 +25,12 @@ line). By default: Adam, Bugs, Only My Issues, Recently Updated.
 4. Reload the Jira board.
 
 After a `git pull`, click the reload icon of the extension on the extensions page.
+
+## Install (Firefox)
+
+1. Clone this repository.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select `manifest.json` in the cloned folder.
+4. Reload the Jira board.
+
+Firefox removes temporary add-ons when it restarts, so repeat this after each restart.
