@@ -26,11 +26,11 @@ Download the package from the [Releases](https://github.com/oak-indexing/team-da
 Firefox restarts:
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select the downloaded `team-daily-wheel-<version>-firefox.xpi`.
+2. Click **Load Temporary Add-on…** and select the downloaded `team-daily-wheel-…-firefox.xpi`.
 
 **Chrome, Edge, Brave:**
 
-1. Unzip `team-daily-wheel-<version>-chrome.zip` into a folder you keep.
+1. Unzip `team-daily-wheel-…-chrome.zip` into a folder you keep.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and select that folder.
 
@@ -42,9 +42,13 @@ Reload the Jira board after installing or updating.
 
 The [Package](.github/workflows/package.yml) workflow builds both packages:
 
-- every push to `main` replaces the **snapshot** pre-release; its version is the last release plus the build number
-  (e.g. `2.0.0.45`);
-- pushing a `vX.Y.Z` tag creates the release `vX.Y.Z`, with version `X.Y.Z`. The version in `manifest.json` is only used as the snapshot base before the first release.
+- every push to `main` replaces the **snapshot** pre-release; its files are named after the build time in UTC
+  (e.g. `team-daily-wheel-snapshot-20261203T154859Z-chrome.zip`);
+- pushing a `vX.Y.Z` tag creates the release `vX.Y.Z`, with files named `team-daily-wheel-X.Y.Z-…` and version `X.Y.Z`.
+
+Browsers require a numeric version inside the package: a snapshot carries the last release plus the build number
+(e.g. `2.0.0.45`), so each one is newer than the previous; before the first release, the version in `manifest.json`
+is used as the base.
 
 ## Development
 
