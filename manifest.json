@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Team Daily Wheel",
+  "version": "1.0.0",
+  "description": "Shows the team-daily wheel of names on the Jira board.",
+  "content_scripts": [
+    {
+      "matches": ["https://jira.corp.adobe.com/secure/RapidBoard.jspa*"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}
